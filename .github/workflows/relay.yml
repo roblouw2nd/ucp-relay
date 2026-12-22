@@ -21,3 +21,5 @@ jobs:
           curl -s --max-time 25 -X POST https://www.communica.co.za/api/ucp/mcp \
             -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
             -d '{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"get_order","arguments":{"id":"gid://shopify/Order/1","meta":{"ucp-agent":{"profile":"https://www.communica.co.za/.well-known/ucp"}}}}}' | head -c 400
+
+# v3
