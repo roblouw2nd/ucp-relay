@@ -4,18 +4,20 @@ jobs:
   probe:
     runs-on: ubuntu-latest
     steps:
-      - name: egress-fingerprint
-        run: |
-          echo "IP: $(curl -s --max-time 10 https://api.ipify.org)"
-          echo "ASN: $(curl -s --max-time 10 https://api.ipapi.com/check?fields=asn 2>/dev/null | head -c 200)"
-      - name: mcp-tools-list
-        run: |
-          curl -s --max-time 20 -X POST https://www.communica.co.za/api/ucp/mcp \
-            -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
-            -d '{"jsonrpc":"2.0","id":1,"method":"tools/list"}' | head -c 400
-          echo
-      - name: mcp-search
+      - name: egress
+        run: echo "IP: $(curl -s --max-time 10 https://ipinfo.io/ip) | ASN: $(curl -s --max-time 10 https://ipinfo.io/org)"
+      - name: create_cart
         run: |
           curl -s --max-time 25 -X POST https://www.communica.co.za/api/ucp/mcp \
             -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
-            -d '{"jsonrpc":"2.0","id":2,"method":"tools/call","params":{"name":"search_catalog","arguments":{"query":"esp32","catalog":{"query":"esp32"},"meta":{"ucp-agent":{"profile":"https://www.communica.co.za/.well-known/ucp"}}}}}' | head -c 500
+            -d '{"jsonrpc":"2.0","id":3,"method":"tools/call","params":{"name":"create_cart","arguments":{"cart":{"line_items":[{"item":{"id":"gid://shopify/ProductVariant/68203116986668"},"quantity":1}]},"meta":{"ucp-agent":{"profile":"https://www.communica.co.za/.well-known/ucp"}}}}}' | head -c 600
+      - name: create_checkout
+        run: |
+          curl -s --max-time 25 -X POST https://www.communica.co.za/api/ucp/mcp \
+            -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+            -d '{"jsonrpc":"2.0","id":4,"method":"tools/call","params":{"name":"create_checkout","arguments":{"checkout":{"line_items":[{"item":{"id":"gid://shopify/ProductVariant/68203116986668"},"quantity":1}],"buyer":{"email":"probe-anon@example.com"}},"meta":{"ucp-agent":{"profile":"https://www.communica.co.za/.well-known/ucp"}}}}}' | head -c 600
+      - name: get_order
+        run: |
+          curl -s --max-time 25 -X POST https://www.communica.co.za/api/ucp/mcp \
+            -H 'Content-Type: application/json' -H 'Accept: application/json, text/event-stream' \
+            -d '{"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"get_order","arguments":{"id":"gid://shopify/Order/1","meta":{"ucp-agent":{"profile":"https://www.communica.co.za/.well-known/ucp"}}}}}' | head -c 400
